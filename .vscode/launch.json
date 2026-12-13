@@ -1,0 +1,118 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1) Django: runserver (Oracle)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": [
+        "runserver",
+        "8000",
+        "--noreload"
+      ],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "ORACLE_HOST": "localhost",
+        "ORACLE_PORT": "1521",
+        "ORACLE_SERVICE": "XEPDB1",
+        "ORACLE_USER": "TADA_USER",
+        "ORACLE_PASSWORD": "tada123"
+      }
+    },
+    {
+      "name": "2) Django: migrate (Oracle)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": [
+        "migrate"
+      ],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "ORACLE_HOST": "localhost",
+        "ORACLE_PORT": "1521",
+        "ORACLE_SERVICE": "XEPDB1",
+        "ORACLE_USER": "TADA_USER",
+        "ORACLE_PASSWORD": "tada123"
+      }
+    },
+    {
+      "name": "3) Django: seed_data (Oracle)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": [
+        "seed_data"
+      ],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "ORACLE_HOST": "localhost",
+        "ORACLE_PORT": "1521",
+        "ORACLE_SERVICE": "XEPDB1",
+        "ORACLE_USER": "TADA_USER",
+        "ORACLE_PASSWORD": "tada123"
+      }
+    },
+    {
+      "name": "4) Django: fix Kalpurush font",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": [
+        "fetch_kalpurush",
+        "--repair"
+      ],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {}
+    },
+    {
+      "name": "5) runserver (SQLite - Oracle ছাড়া টেস্ট)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": [
+        "runserver",
+        "8000",
+        "--noreload"
+      ],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "USE_SQLITE": "1"
+      }
+    },
+    {
+      "name": "6) migrate + seed (SQLite)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": [
+        "migrate"
+      ],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "USE_SQLITE": "1"
+      }
+    },
+    {
+      "name": "7) seed_data (SQLite)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": [
+        "seed_data"
+      ],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "USE_SQLITE": "1"
+      }
+    }
+  ]
+}

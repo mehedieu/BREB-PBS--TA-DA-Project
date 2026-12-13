@@ -1,0 +1,37 @@
+{% extends "tada/base.html" %}
+{% block title %}লগইন — TA/DA বিল{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h2>ইউজার লগইন প্যানেল</h2>
+    {% if form.non_field_errors %}
+      <div class="msg err">ইউজারনেম বা পাসওয়ার্ড সঠিক নয়। অনুগ্রহ করে আবার চেষ্টা করুন।</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <div class="auth-field">
+        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+      <div class="auth-field">
+        <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          {{ form.password }}
+          <button type="button" class="btn sec sm" style="padding:8px 10px;white-space:nowrap" onclick="togglePass()">দেখুন</button>
+        </div>
+        {{ form.password.errors }}
+      </div>
+      <button type="submit" class="btn" style="width:100%;margin-top:6px;padding:10px">লগইন করুন</button>
+    </form>
+  </div>
+</div>
+<script>
+function togglePass() {
+  var p = document.getElementById("id_password");
+  if (!p) return;
+  p.type = p.type === "password" ? "text" : "password";
+}
+</script>
+{% endblock %}

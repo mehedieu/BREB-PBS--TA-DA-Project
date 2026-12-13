@@ -1,0 +1,242 @@
+{% load static tada_tags %}<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>TA/DA বিল - {{ bill.name_en }}</title>
+<style>
+/* বাংলা অক্ষর: Kalpurush | ইংরেজি অক্ষর ও সংখ্যা: Times New Roman */
+@font-face { font-family: "KalpurushBn"; src: local("Kalpurush"), local("Kalpurush Regular"){% if pdf_mode %}{% if kalpurush_uri %}, url("{{ kalpurush_uri }}"){% endif %}{% else %}, url("{% static 'tada/fonts/Kalpurush.ttf' %}"){% endif %}; }
+@font-face { font-family: "NotoBn"; font-weight: 100 900;
+  src: url("{% if pdf_mode %}{{ font_uri }}{% else %}{% static 'tada/fonts/NotoSansBengali.ttf' %}{% endif %}"); }
+@page { size: 792pt 612pt; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background:#fff; }
+body { font-family: "Times New Roman","KalpurushBn","NotoBn","Nirmala UI","Vrinda",serif; color:#000; font-size:8pt; }
+.lat { font-family: "Times New Roman","KalpurushBn","NotoBn","Nirmala UI","Vrinda",serif; }
+{% if not pdf_mode %}
+body { background:#e8ecea; }
+.sheet { box-shadow:0 0 6px rgba(0,0,0,.3); margin:12px auto !important; }
+.toolbar { width:792pt; margin:10px auto; display:flex; gap:8px; }
+.toolbar a, .toolbar button { background:#1F2787; color:#fff; padding:8px 14px; border-radius:6px; text-decoration:none; border:0; font-family:inherit; font-size:11pt; cursor:pointer; }
+@media print { .toolbar { display:none; } body{background:#fff;} .sheet{box-shadow:none; margin:0 !important;} }
+{% endif %}
+.sheet { position:relative; width:792pt; background:#fff; overflow:hidden; page-break-after:always; break-after:page; }
+.sheet:last-child { page-break-after:auto; break-after:auto; }
+.p1 { min-height:611pt; padding:168pt 0 0 18.3pt; }
+.p2 { height:611pt; }
+.a  { position:absolute; white-space:nowrap; transform:translateY(-50%); }
+.ac { position:absolute; white-space:nowrap; transform:translate(-50%,-50%); }
+.ar { position:absolute; white-space:nowrap; transform:translate(-100%,-50%); }
+.ln { position:absolute; background:#000; }
+
+/* ---------- পাতা ১ ---------- */
+.lbl { font-size:7.6pt; } .val { font-size:10.5pt; }
+table.t1 { width:755pt; border-collapse:collapse; table-layout:fixed; border-top:1pt solid #000; }
+.t1 th, .t1 td { border:0.7pt solid #000; padding:0 3pt; font-weight:400; vertical-align:top; }
+.t1 thead th { text-align:center; font-size:7.6pt; line-height:1.35; padding-top:4pt; }
+.t1 thead tr.r1 th { height:21pt; border-top:0; border-bottom:1pt solid #000; padding-top:3pt; }
+.t1 thead tr.r2 th { height:21.6pt; }
+.t1 thead tr.r3 th { height:20.5pt; border-bottom:0.7pt solid #000; }
+.t1 .g { text-align:left !important; }
+.t1 .tk { border-right:1.6pt solid #000 !important; }
+.t1 .tl { border-left:1.6pt solid #000 !important; }
+.t1 thead th.vt { writing-mode:vertical-rl; font-size:6pt; line-height:1; padding:3pt 0 0 !important; text-align:left; white-space:nowrap; overflow:visible; }
+.t1 tbody td { font-size:10pt; line-height:1.55; padding:3pt 3pt; }
+.t1 tbody tr.row { height:85pt; }
+.t1 tbody tr.row.many { height:30pt; }
+.t1 tbody tr.last td { border-bottom:2.2pt solid #000; }
+.t1 tr > :first-child { border-left:0 !important; } .t1 tr > :last-child { border-right:0 !important; }
+.t1 .c { text-align:center; } .t1 .r { text-align:right; }
+.t1 td.date { overflow:hidden; white-space:nowrap; }
+
+/* ---------- পাতা ২ ---------- */
+.h2 { font-size:14pt; } .h3 { font-size:10.5pt; } .tx { font-size:8.2pt; }
+.amt { font-size:10.5pt; font-family: "Times New Roman","KalpurushBn","NotoBn","Nirmala UI","Vrinda",serif; }
+table.da { position:absolute; left:40.6pt; top:149pt; width:337pt; border-collapse:collapse; table-layout:fixed; }
+.da td { border:0.8pt solid #000; font-size:8.6pt; height:23pt; padding:0 4pt; }
+.da tr.h td { height:16pt; border-top:1.2pt solid #000; }
+
+.da td:first-child { padding-left:12pt; } .da td.c { text-align:center; font-family:"Times New Roman","KalpurushBn","NotoBn","Nirmala UI","Vrinda",serif; font-size:10pt; }
+.box { position:absolute; border:0.9pt solid #000; }
+</style>
+</head>
+<body>
+{% if not pdf_mode %}
+<div class="toolbar">
+  <a href="{% url 'bill_pdf' bill.pk %}?download=1">⬇ PDF ডাউনলোড</a>
+  <a href="{% url 'bill_pdf' bill.pk %}" target="_blank">PDF দেখুন</a>
+  <button onclick="window.print()">প্রিন্ট</button>
+  <a href="{% url 'bill_edit' bill.pk %}">সম্পাদনা</a>
+  <a href="{% url 'bill_list' %}">সব বিল</a>
+</div>
+{% endif %}
+
+<!-- ============================ পাতা ১ ============================ -->
+<section class="sheet p1">
+  <div class="a" style="left:30pt;top:48pt;font-size:6.8pt">বাপবিবো ফরম নং -৬০/বি</div>
+  <div class="a" style="left:30pt;top:60pt;font-size:6.8pt">(মূল-১৮৪)</div>
+  <div class="ac" style="left:350pt;top:41pt;font-size:14.5pt">বাংলাদেশ পল্লী বিদ্যুতায়ন বোর্ড</div>
+  <div class="ac" style="left:350pt;top:70pt;font-size:13pt">ভ্রমন ভাতা বিল</div>
+  <div class="a" style="left:543pt;top:70pt;font-size:13pt">যে মাসের বিলঃ <span class="lat" style="font-size:11pt">{{ bill.bill_month }}</span></div>
+  <div class="ln" style="left:18.3pt;top:86pt;width:755pt;height:0.9pt"></div>
+
+  <div class="a lbl" style="left:54pt;top:101pt">নামঃ &nbsp;বাংলায়{% if bill.name_bn %}&nbsp;<span style="font-size:10pt">{{ bill.name_bn }}</span>{% else %}..............{% endif %}</div>
+  <div class="a lbl" style="left:78pt;top:119pt">ইংরেজীতে</div>
+  <div class="a val lat" style="left:120pt;top:119pt">{{ bill.name_en }}</div>
+  <div class="a lbl" style="left:54pt;top:137pt">পদবীঃ</div>
+  <div class="a val lat" style="left:96pt;top:137pt">{{ bill.designation.name_en }}</div>
+  <div class="a lbl" style="left:270pt;top:137pt">দপ্তর/পরিদপ্তরের নামঃ</div>
+  <div class="a val lat" style="left:372pt;top:137pt">{{ bill.office_name }}</div>
+  <div class="a lbl" style="left:54pt;top:161pt">কর্মস্থলঃ</div>
+  <div class="a lbl" style="left:270pt;top:161pt">বেতন ক্রমঃ</div>
+  <div class="a val lat" style="left:313pt;top:161pt">{{ bill.grade }}</div>
+  <div class="a lbl" style="left:384pt;top:161pt">বর্তমান মূল বেতনঃ</div>
+  <div class="a val lat" style="left:452pt;top:161pt">{{ bill.basic_pay|money }}</div>
+  <div class="a lbl" style="left:480pt;top:101pt">ব্যাংকের নামঃ</div>
+  <div class="a val lat" style="left:563pt;top:101pt">{{ bill.bank_name }}</div>
+  <div class="a lbl" style="left:480pt;top:119pt">শাখার নামঃ</div>
+  <div class="a val lat" style="left:563pt;top:119pt">{{ bill.branch_name }}</div>
+  <div class="a lbl" style="left:480pt;top:137pt">হিসাব নম্বরঃ</div>
+  <div class="a val lat" style="left:563pt;top:137pt">{{ bill.account_no }}</div>
+
+  <table class="t1">
+    <colgroup>
+      <col style="width:63.5pt"><col style="width:58.2pt"><col style="width:60.9pt">
+      <col style="width:62.8pt"><col style="width:57.6pt"><col style="width:51pt">
+      <col style="width:41.9pt"><col style="width:30.1pt"><col style="width:41.9pt">
+      <col style="width:41.9pt"><col style="width:36pt"><col style="width:42.5pt">
+      <col style="width:36pt"><col style="width:36pt"><col style="width:36pt"><col style="width:58.9pt">
+    </colgroup>
+    <thead>
+      <tr class="r1">
+        <th colspan="6" class="g tk" style="padding-left:36pt">ভ্রমন ও যাত্রা বিরতী সমুহের বিবরণ</th>
+        <th colspan="6" class="g" style="padding-left:18pt">যানবাহন ও ভাড়ার বিবরন</th>
+        <th colspan="2" style="font-size:7pt;padding-top:1pt">দৈনিক ভাতার<br>সংখ্যা</th>
+        <th style="font-size:6.2pt;padding:1pt 0 0">মালামাল<br>সংক্রান্ত তথ্য</th>
+        <th style="font-size:8pt;padding-top:7pt">ভ্রমনের উদ্দেশ্য</th>
+      </tr>
+      <tr class="r2">
+        <th colspan="3" class="tk">প্রস্থান</th><th colspan="3" class="tk">আগমন</th>
+        <th rowspan="2" class="tk">যানবাহনের<br>প্রকার</th>
+        <th rowspan="2" class="tk" style="font-size:6.3pt;padding:2pt 1pt">দুরত্ব কিঃ<br>মিঃ<br>হিসাবে<br><span style="font-size:5.8pt">(একবার)</span></th>
+        <th rowspan="2">শ্রেণি</th>
+        <th rowspan="2">ভাড়ার<br>কতগুন</th>
+        <th rowspan="2">ভাড়ার<br>পরিমান<br>(টাকায়)</th>
+        <th rowspan="2">কিঃমিঃ<br>খরচ দাবী</th>
+        <th rowspan="2">সাধারন</th>
+        <th rowspan="2" class="vt">আনুষঙ্গিক</th>
+        <th rowspan="2"></th><th rowspan="2"></th>
+      </tr>
+      <tr class="r3">
+        <th class="tk">স্টেশন</th><th>তারিখ</th><th class="tk">সময়</th>
+        <th>স্টেশন</th><th>তারিখ</th><th class="tk">সময়</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for l in lines %}
+      <tr class="row{% if lines|length > 3 %} many{% endif %}{% if forloop.last %} last{% endif %}">
+        <td class="tk lat">{{ l.from_place }}</td><td class="lat date">{{ l.dep_date|dmy }}</td><td class="c tk">{{ l.dep_time|hm }}</td>
+        <td class="lat">{{ l.to_place }}</td><td class="lat date">{{ l.arr_date|dmy }}</td><td class="c tk">{{ l.arr_time|hm }}</td>
+        <td class="c tk lat">{{ l.vehicle }}</td><td class="r tk lat" style="font-size:8.5pt">{{ l.distance_km|num }}</td>
+        <td class="c lat">{{ l.travel_class }}</td><td class="r lat">{{ l.fare_qty }}</td>
+        <td class="r lat">{{ l.fare_amount|money }}</td><td class="r lat">{{ l.km_claim|money }}</td>
+        <td class="c lat">{{ l.da_general_days }}</td><td class="r lat">{{ l.da_incidental_days }}</td>
+        <td style="font-size:8pt">{{ l.luggage_info }}</td><td style="font-size:8pt">{{ l.purpose }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ পাতা ২ ============================ -->
+<section class="sheet p2">
+  <!-- রেখা -->
+  <div class="ln" style="left:36pt;top:29pt;width:461pt;height:1.2pt"></div>
+  <div class="ln" style="left:496pt;top:29pt;width:1.6pt;height:552pt"></div>
+  <div class="ln" style="left:390pt;top:29pt;width:1.2pt;height:403pt"></div>
+  <div class="ln" style="left:36pt;top:54pt;width:461pt;height:0.8pt"></div>
+  <div class="ln" style="left:390pt;top:257pt;width:383pt;height:0.9pt"></div>
+  <div class="ln" style="left:390pt;top:294pt;width:107pt;height:1.2pt"></div>
+  <div class="ln" style="left:390pt;top:319pt;width:107pt;height:0.9pt"></div>
+  <div class="ln" style="left:390pt;top:366pt;width:107pt;height:1.2pt"></div>
+  <div class="ln" style="left:390pt;top:393pt;width:107pt;height:1.2pt"></div>
+  <div class="ln" style="left:27pt;top:430.5pt;width:470pt;height:1.4pt"></div>
+  <div class="ln" style="left:30pt;top:480pt;width:467pt;height:1.4pt"></div>
+
+  <!-- শিরোনাম -->
+  <div class="ac h2" style="left:209pt;top:42pt">খরচের পূর্ণ বিবরন (৮)</div>
+  <div class="ac h3" style="left:444pt;top:39pt">পরিমাণ (টাকায়)</div>
+
+  <div class="a tx" style="left:36pt;top:68pt">১। যানবাহন ভাড়া বাবদ খরচঃ [কলাম নং-৪ (ঙ)]........................................................</div>
+  <div class="ac amt" style="left:444pt;top:83pt">{{ bill.transport_total|money_blank }}</div>
+
+  <div class="a tx" style="left:36pt;top:90pt">২। মাইলেজঃ &nbsp;[কলাম নং-৪ (চ)] কিলোমিটার{% if bill.mileage_km %} <b class="lat">{{ bill.mileage_km|num }}</b>{% endif %}.......................................হার{% if bill.mileage_rate %} <b class="lat">{{ bill.mileage_rate|num }}</b>{% endif %}.................</div>
+  <div class="ac amt" style="left:444pt;top:100pt">{{ bill.mileage_total|money_blank }}</div>
+
+  <div class="a tx" style="left:36pt;top:115pt">৩। দৈনিক ভাতাঃ[কলাম নং-৫(ক),(খ)]</div>
+
+  <table class="da">
+    <colgroup><col style="width:125pt"><col style="width:78pt"><col style="width:61.5pt"><col style="width:72.5pt"></colgroup>
+    <tr class="h"><td>ভাতার হার</td><td>দিনের সংখ্যা</td><td>হার</td><td>টাকার পরিমান</td></tr>
+    {% for label, days, rate, amt in da_rows %}
+    <tr{% if forloop.first %} class="f"{% endif %}><td>{{ label }}</td>
+      <td class="c">{% if days %}{{ days|num }}{% endif %}</td>
+      <td class="c">{% if days %}{{ rate|money }}{% endif %}</td>
+      <td class="c" style="text-align:right;padding-right:10pt">{% if days %}{{ amt|money }}{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  <div class="ac amt" style="left:444pt;top:173pt">{{ bill.da_total|money_blank }}</div>
+
+  <div class="ar tx" style="left:384pt;top:262pt">মোট</div>
+  <div class="ac amt" style="left:444pt;top:265pt">{{ bill.subtotal|money_blank }}</div>
+  <div class="a tx" style="left:36pt;top:277pt">৪। মালামাল ভাড়া [কলাম নং-৬]............................................................................</div>
+  {% if bill.is_transfer %}<div class="a" style="left:36pt;top:288pt;font-size:6.8pt">(বদলিজনিত মালামাল পরিবহন — {{ bill.luggage_formula }} টাকা)</div>{% endif %}
+  <div class="ac amt" style="left:444pt;top:284pt">{{ bill.luggage_fare|money_blank }}</div>
+
+  <div class="ar tx" style="left:384pt;top:302pt">মোট দাবীঃ</div>
+  <div class="ac amt" style="left:444pt;top:306pt">{{ bill.gross_total|money_blank }}</div>
+
+  <div class="box" style="left:51pt;top:308pt;width:62pt;height:63pt"></div>
+  <div class="ac tx" style="left:82pt;top:339pt;font-size:9pt;line-height:1.5;text-align:center">রাজস্ব<br>টিকেট</div>
+  <div class="a tx" style="left:126pt;top:324pt">৫। কর্তনঃ ক) অগ্রীমঃ.........................................................</div>
+  <div class="a tx" style="left:168pt;top:348pt">খ) অন্যান্যঃ......................................................</div>
+  {% if bill.advance or bill.other_deduction %}<div class="ac amt" style="left:444pt;top:343pt">{{ bill.advance|add:bill.other_deduction|money }}</div>{% endif %}
+
+  <div class="ar tx" style="left:384pt;top:378pt">নীট দাবীঃ</div>
+  <div class="ac amt" style="left:444pt;top:378pt">{{ bill.net_claim|money_blank }}</div>
+
+  <div class="a tx" style="left:48pt;top:391pt">ভ্রমরকারীর &nbsp;স্বাক্ষরঃ</div>
+  <div class="a tx" style="left:156pt;top:396pt">নীট দাবী (টাকা কথায়) ............................................</div>
+  <div class="a tx" style="left:156pt;top:416pt">..........................................................................</div>
+  <div class="box" style="left:46pt;top:400pt;width:97pt;height:26pt"></div>
+  <div class="a" style="left:156pt;top:396.5pt;font-size:7.4pt;padding-left:84pt;background:transparent"></div>
+  <div class="a" style="left:158pt;top:408pt;font-size:7.6pt;max-width:330pt;white-space:normal;transform:none;line-height:1.2">{{ net_words }}</div>
+
+  <div class="a tx" style="left:30pt;top:463pt">তত্ত্বাবধানকারী কর্মকর্তার সীলসহ স্বাক্ষর</div>
+  <div class="a tx" style="left:306pt;top:465pt">(৯)</div>
+  <div class="a tx" style="left:384pt;top:463pt">অফিস প্রধানের সীলসহ স্বাক্ষর</div>
+
+  <div class="ac h3" style="left:221pt;top:495pt">হিসাব পরিদপ্তরের ব্যবহারের জন্য (১০)</div>
+  <div class="a tx" style="left:65pt;top:518pt">........................টাকা &nbsp;(কথায়)ঃ ............................................</div>
+  <div class="a tx" style="left:191pt;top:541pt">প্রদান করিবার জন্য সুপারিশ করা হইল ।</div>
+  <div class="a tx" style="left:54pt;top:571pt">সহকারী হিসাব রক্ষক/হিসাব রক্ষক</div>
+  <div class="a tx" style="left:389pt;top:571pt">সহকারী পরিচালক</div>
+
+  <!-- ডান অংশ -->
+  <div class="ac h3" style="left:660pt;top:39pt;text-decoration:underline">গ্রহনকারীর জন্য (১১)</div>
+  <div class="a tx" style="left:522pt;top:66pt">আমি</div>
+  <div class="a tx" style="left:522pt;top:84pt">টাকা নগদ / চেক নং</div>
+  <div class="a tx" style="left:672pt;top:84pt">বুঝিয়া পাইলাম।</div>
+  <div class="a tx" style="left:522pt;top:108pt">তারিখ</div>
+  <div class="a tx" style="left:714pt;top:180pt">স্বাক্ষর</div>
+
+  <div class="ac h2" style="left:641pt;top:275pt;font-size:13pt">আপত্তি (১২)</div>
+  <div class="a tx" style="left:510pt;top:301pt">নিম্নলিখিত কারনে বিলটি আপাতততঃ পরিশোধ করা হইতেছেনা।</div>
+  <div class="a tx" style="left:510pt;top:343pt">১। বিল/সংযুক্ত রশিদে নিয়ন্ত্রনকারী কর্মকর্তার স্বাক্ষর নাই ।</div>
+  <div class="a tx" style="left:510pt;top:367pt">২। ব্যাংক হিসাব নাই ।</div>
+  <div class="a tx" style="left:510pt;top:391pt">৩। রাজস্ব টিকেট নাই ।</div>
+  <div class="a tx" style="left:510pt;top:415pt">৪। কর্মস্থল হইতে ভ্রমনের দুরত্ব নাই ।</div>
+  <div class="a tx" style="left:510pt;top:438pt">৫। অন্যান্য (যদি থাকে) ।</div>
+</section>
+</body>
+</html>

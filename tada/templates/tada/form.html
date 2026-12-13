@@ -1,0 +1,228 @@
+{% extends "tada/base.html" %}
+{% block title %}{% if bill %}বিল সম্পাদনা{% else %}নতুন বিল{% endif %}{% endblock %}
+{% block content %}
+<form method="post" id="billForm">{% csrf_token %}
+{{ form.non_field_errors }}
+
+<div class="card"><h2>০. ভ্রমণের ধরণ</h2>
+<div class="grid">
+  <div><label>{{ form.travel_type.label }}</label><div class="radios">{{ form.travel_type }}</div>{{ form.travel_type.errors }}</div>
+</div>
+<div id="transferBox" style="display:none;margin-top:12px;padding:12px;background:#f1f8f4;border-radius:8px">
+  <p class="hint">বদলিজনিত ভ্রমণে নিজের জন্য ১টি এবং সহগামী প্রত্যেক পরিবার সদস্যের জন্য ১টি করে ভ্রমণ ভাতা প্রাপ্য (স্ত্রীসহ সর্বোচ্চ ৩ জন, অর্থাৎ মোট সর্বোচ্চ ৪টি)। মালামাল পরিবহণ খরচ = নির্ধারিত পরিমাণ + (ভ্রমণ সারির দূরত্ব × হার)।</p>
+  <div class="grid">
+    <div><label>{{ form.transfer_mode.label }}</label><div class="radios">{{ form.transfer_mode }}</div></div>
+    <div id="famBox"><label for="{{ form.family_members.id_for_label }}">{{ form.family_members.label }}</label>{{ form.family_members }}{{ form.family_members.errors }}</div>
+  </div>
+  <p class="hint" style="margin-top:8px">ভাড়ার কতগুণ: <b id="qtyShow">1</b> &nbsp;|&nbsp; মালামাল পরিবহণ খরচ: <b id="luggageShow">—</b> টাকা</p>
+  <p class="hint" id="luggageFormula" style="margin-top:2px"></p>
+</div></div>
+
+<div class="card"><h2>১. কর্মকর্তার তথ্য (প্রথম পাতার টেবিল)</h2>
+<div class="grid">
+  {% for f in form %}{% if f.name in "bill_month name_bn name_en designation grade basic_pay office_name bank_name branch_name account_no" %}
+  <div><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>
+  {% endif %}{% endfor %}
+</div></div>
+
+<div class="card"><h2>২. ভ্রমণের বিবরণ</h2>
+<p class="hint">স্টেশন ঘরে ক্লিক করলে বা লিখতে শুরু করলে অফিসের তালিকা ও বাপবিবো সদর দপ্তর থেকে দূরত্ব (কি.মি.) দেখাবে।<br><b>কিঃমিঃ খরচ দাবী</b> স্বয়ংক্রিয়ভাবে হিসাব হয়: দূরত্ব × ক্যাটেগরির হার (টাকা/কি.মি.) × যাত্রা × কতগুণ।<br>স্টেশনের একটি বাপবিবো সদর দপ্তর ও অন্যটি তালিকার কোনো অফিস হলে দূরত্ব স্বয়ংক্রিয়ভাবে বসবে (পরিবর্তনযোগ্য)। অন্য ক্ষেত্রে দূরত্ব নিজে লিখুন।</p>
+{{ formset.management_form }}
+<div id="lines">
+{% for lf in formset %}
+  <div class="card line" style="background:#fafafa">
+    {{ lf.id }}
+    <div class="lineHead"><b class="lineNo"></b><button type="button" class="btn sm red delLine">✕ এই সারি মুছুন</button></div>
+    <div class="grid">
+      {% for f in lf.visible_fields %}
+        {% if f.name == "DELETE" %}<div style="display:none">{{ f }}</div>
+        {% else %}<div><label>{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endif %}
+      {% endfor %}
+      <div><label>কিঃমিঃ খরচ দাবী (স্বয়ংক্রিয়, টাকা)</label><input type="text" class="form-control kmClaim" readonly tabindex="-1" placeholder="0.00"><p class="hint kmPreview" style="margin-top:5px;line-height:1.5"></p></div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+<button type="button" class="btn sec" id="addLine"
+        style="background-color: #006400; color: white;">
+    + আরেকটি সারি যোগ করুন
+</button>
+<!-- <button type="button" class="btn sec" id="addLine">+ আরেকটি সারি যোগ করুন</button> -->
+<button type="button" class="btn red" id="delLastLine">− শেষ সারি মুছুন</button>
+<template id="emptyLine"><div class="card line" style="background:#fafafa"><div class="lineHead"><b class="lineNo"></b><button type="button" class="btn sm red delLine">✕ এই সারি মুছুন</button></div><div class="grid">
+  {% for f in formset.empty_form.visible_fields %}
+    {% if f.name == "DELETE" %}<div style="display:none">{{ f }}</div>
+    {% else %}<div><label>{{ f.label }}</label>{{ f }}</div>{% endif %}
+  {% endfor %}
+<div><label>কিঃমিঃ খরচ দাবী (স্বয়ংক্রিয়, টাকা)</label><input type="text" class="form-control kmClaim" readonly tabindex="-1" placeholder="0.00"><p class="hint kmPreview" style="margin-top:5px;line-height:1.5"></p></div></div></div></template>
+</div>
+
+<div class="card"><h2>৩. দৈনিক ভাতা</h2>
+<p class="hint">১০০% হারের দিন = ভ্রমণ সারির "সাধারন (দিন)" কলামের যোগফল। ৭৫%/৫০%/বিশেষ হারের দিন এখানে দিন।<br>গ্রেড অনুযায়ী সাধারণ হার: <b id="rateShow">—</b> টাকা/দিন</p>
+<div class="grid">
+  {% for f in form %}{% if f.name in "expensive_place days_75 days_50 days_special special_rate" %}
+  <div><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>
+  {% endif %}{% endfor %}
+</div></div>
+
+<div class="card"><h2>৪. মাইলেজ, মালামাল ও কর্তন</h2>
+<div class="grid">
+  {% for f in form %}{% if f.name in "mileage_km mileage_rate luggage_fare advance other_deduction" %}
+  <div><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>
+  {% endif %}{% endfor %}
+</div></div>
+
+<button class="btn">সংরক্ষণ করে রিপোর্ট দেখুন</button>
+<a class="btn sec" href="{% url 'bill_list' %}" style="background-color: red;">বাতিল</a>
+</form>
+
+<div id="acBox" style="display:none"></div>
+{{ offices|json_script:"officesData" }}
+{{ da_rates|json_script:"daRates" }}
+{{ cat_by_grade|json_script:"catByGrade" }}
+{{ ta_rates|json_script:"taRates" }}
+{{ luggage|json_script:"luggageData" }}
+<script>
+const HQ = "{{ hq_name }}";
+const bnDigits = n => String(n).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+const offices = Object.fromEntries(JSON.parse(document.getElementById("officesData").textContent).map(o => [o.name, o.distance_km]));
+const daRates = JSON.parse(document.getElementById("daRates").textContent);
+const extra = {{ extra_pct }};
+
+// গ্রেড অনুযায়ী দৈনিক ভাতার হার দেখানো
+function showRate() {
+  const g = document.getElementById("id_grade").value;
+  let r = daRates[g];
+  if (r && document.getElementById("id_expensive_place").checked) r = r * (1 + extra);
+  document.getElementById("rateShow").textContent = r ? r.toFixed(2) : "—";
+}
+document.getElementById("id_grade").addEventListener("change", showRate);
+document.getElementById("id_expensive_place").addEventListener("change", showRate);
+showRate();
+
+// দূরত্ব স্বয়ংক্রিয়ভাবে বসানো
+function autoDistance(line) {
+  const from = line.querySelector('[name$="-from_place"]').value.trim();
+  const to = line.querySelector('[name$="-to_place"]').value.trim();
+  const dist = line.querySelector('[name$="-distance_km"]');
+  let km = null;
+  if (from === HQ && offices[to] !== undefined) km = offices[to];
+  else if (to === HQ && offices[from] !== undefined) km = offices[from];
+  if (km !== null) dist.value = km;
+}
+document.getElementById("lines").addEventListener("input", e => {
+  if (/-(from|to)_place$/.test(e.target.name)) autoDistance(e.target.closest(".line"));
+});
+
+// ---------- বদলি ও স্বয়ংক্রিয় কিঃমিঃ খরচ ----------
+const catByGrade = JSON.parse(document.getElementById("catByGrade").textContent);
+const taRates = JSON.parse(document.getElementById("taRates").textContent);
+const luggage = JSON.parse(document.getElementById("luggageData").textContent);
+const $ = id => document.getElementById(id);
+const checked = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+const isTransfer = () => checked("travel_type") === "TRANSFER";
+const isFamily = () => checked("transfer_mode") === "FAMILY";
+
+function transferQty() {
+  return isFamily() ? 1 + Math.min(parseInt($("id_family_members").value || 0), 3) : 1;
+}
+function taRate(cat, dist, air) {
+  const r = taRates[cat];
+  if (!r) return 0;
+  if (cat == 1) return air ? r.air : r.non_air;
+  return dist >= 200 ? r.ge200 : r.lt200;
+}
+function refreshLine(line) {
+  const cat = catByGrade[$("id_grade").value];
+  const g = n => (line.querySelector(`[name$="-${n}"]`) || {}).value;
+  const dist = parseFloat(g("distance_km") || 0);
+  const factor = parseInt(g("trip_factor") || 1);
+  const qty = isTransfer() ? transferQty() : parseInt(g("fare_qty") || 1);
+  const out = line.querySelector(".kmPreview");
+  const claim = line.querySelector(".kmClaim");
+  if (claim) claim.value = cat ? (dist * taRate(cat, dist, g("vehicle") === "Air") * factor * qty).toFixed(2) : "";
+  if (!cat || !out) { if (out) out.textContent = "গ্রেড বাছাই করলে কিঃমিঃ খরচ হিসাব দেখাবে"; return; }
+  const rate = taRate(cat, dist, g("vehicle") === "Air");
+  out.innerHTML = `কিঃমিঃ খরচ দাবী: ${dist} × ${rate} (ক্যাটেগরি-${cat}) × ${factor} × ${qty} = <b>${(dist*rate*factor*qty).toFixed(2)}</b> টাকা`;
+}
+const visibleLines = () => [...document.querySelectorAll("#lines .line")].filter(l => !l.classList.contains("deleted"));
+function numberLines() { visibleLines().forEach((l, i) => { const n = l.querySelector(".lineNo"); if (n) n.textContent = "সারি " + bnDigits(i + 1); }); }
+function removeLine(line) {
+  if (visibleLines().length <= 1) { alert("কমপক্ষে একটি ভ্রমণ সারি থাকতে হবে।"); return; }
+  const del = line.querySelector('[name$="-DELETE"]');
+  if (del) del.checked = true;           // সংরক্ষণের সময় Django এই সারি বাদ দেবে / ডাটাবেজ থেকে মুছবে
+  line.classList.add("deleted"); line.style.display = "none";
+  refreshAll();
+}
+document.getElementById("lines").addEventListener("click", e => {
+  const b = e.target.closest(".delLine"); if (b) removeLine(b.closest(".line"));
+});
+$("delLastLine").addEventListener("click", () => { const v = visibleLines(); if (v.length) removeLine(v[v.length - 1]); });
+
+function refreshAll() {
+  const t = isTransfer();
+  $("transferBox").style.display = t ? "block" : "none";
+  $("famBox").style.display = isFamily() ? "block" : "none";
+  visibleLines().forEach(l => {
+    const q = l.querySelector('[name$="-fare_qty"]');
+    if (q) { q.readOnly = t; if (t) q.value = transferQty(); }
+    refreshLine(l);
+  });
+  numberLines();
+  $("qtyShow").textContent = transferQty();
+  const cat = catByGrade[$("id_grade").value];
+  if (t && cat) {
+    const [solo, fam, rate] = luggage[cat];
+    let d = 0;
+    visibleLines().forEach(l => d += parseFloat(l.querySelector('[name$="-distance_km"]').value || 0));
+    const fixed = isFamily() ? fam : solo;
+    $("luggageShow").textContent = (fixed + d * rate).toFixed(2);
+    $("luggageFormula").innerHTML = `হিসাব: ${fixed} (${isFamily() ? "স-পরিবার" : "একাকী"} নির্ধারিত পরিমাণ, ক্যাটেগরি-${cat}) + ${d} কি.মি. × ${rate} (টাকা/কি.মি.) = <b>${(fixed + d * rate).toFixed(2)}</b> টাকা`;
+  } else { $("luggageShow").textContent = "—"; $("luggageFormula").textContent = ""; }
+}
+document.getElementById("billForm").addEventListener("input", refreshAll);
+document.getElementById("billForm").addEventListener("change", refreshAll);
+refreshAll();
+
+// ---------- স্টেশন ড্রপডাউন (অফিসের নামের পাশে দূরত্ব) ----------
+const placeList = [{name: HQ, km: null}].concat(Object.entries(offices).map(([name, km]) => ({name, km})));
+const acBox = $("acBox");
+let acInput = null;
+function acRender(input) {
+  const q = input.value.trim().toLowerCase();
+  const items = placeList.filter(o => !q || o.name.toLowerCase().includes(q));
+  if (!items.length) { acBox.style.display = "none"; return; }
+  acBox.innerHTML = items.map(o =>
+    `<div class="acItem" data-name="${o.name.replace(/"/g, "&quot;")}"><span>${o.name}</span><span class="acKm">${o.km === null ? "সদর দপ্তর" : "(" + bnDigits(o.km) + " কি.মি.)"}</span></div>`).join("");
+  const r = input.getBoundingClientRect();
+  acBox.style.left = (r.left + window.scrollX) + "px";
+  acBox.style.top = (r.bottom + window.scrollY + 2) + "px";
+  acBox.style.width = Math.max(r.width, 340) + "px";
+  acBox.style.display = "block";
+}
+document.addEventListener("focusin", e => {
+  if (e.target.classList && e.target.classList.contains("place")) { acInput = e.target; acRender(e.target); }
+});
+document.addEventListener("input", e => { if (e.target === acInput) acRender(acInput); });
+document.addEventListener("focusout", e => { if (e.target === acInput) setTimeout(() => acBox.style.display = "none", 150); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") acBox.style.display = "none"; });
+acBox.addEventListener("mousedown", e => {
+  const item = e.target.closest(".acItem");
+  if (!item || !acInput) return;
+  e.preventDefault();
+  acInput.value = item.dataset.name;
+  acBox.style.display = "none";
+  acInput.dispatchEvent(new Event("input", {bubbles: true}));   // দূরত্ব স্বয়ংক্রিয় বসবে
+});
+
+// নতুন সারি যোগ
+document.getElementById("addLine").addEventListener("click", () => {
+  const total = document.getElementById("id_lines-TOTAL_FORMS");
+  const n = parseInt(total.value);
+  const html = document.getElementById("emptyLine").innerHTML.replaceAll("__prefix__", n);
+  document.getElementById("lines").insertAdjacentHTML("beforeend", html);
+  total.value = n + 1;
+  refreshAll();
+});
+</script>
+{% endblock %}
